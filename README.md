@@ -11,9 +11,9 @@ Run ──→ Step(계획된 호출) ──→ Artifact Rev ──→ Check ─�
 ## 바로 실행
 
 ```bat
-1_환경점검.bat      :: Node 22.5 이상 확인
-2_설치.bat          :: Claude SDK 설치 (선택)
-4_실행.bat          :: http://localhost:3940
+1_check.bat      :: Node 22.5 이상 확인
+2_install.bat          :: Claude SDK 설치 (선택)
+START.bat          :: http://localhost:3940
 ```
 
 자격증명이 없으면 **가짜 응답(stub) 모드**로 전 구간이 실제로 돌아갑니다. SDK 설치 + Claude 로그인이 되면 자동으로 실제 모델을 씁니다.

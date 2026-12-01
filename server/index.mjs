@@ -162,5 +162,13 @@ if (process.argv.includes('--check')) {
     console.log(`  프로바이더: ${pv.name}${pv.name === 'stub' ? '  (가짜 응답 — 자격증명 없이 동작)' : ''}`);
     console.log(`  DB: ${PATHS.db}\n`);
     log(`서버 시작 :${PORT} provider=${pv.name}`);
+    if (cfg.openBrowserOnStart !== false && !process.env.TEAMGEN_NO_OPEN) {
+      const url = `http://localhost:${PORT}`;
+      const cmd = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
+        : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+      import('node:child_process').then(({ spawn }) => {
+        try { spawn(cmd[0], cmd[1], { stdio: 'ignore', detached: true }).unref(); } catch {}
+      });
+    }
   });
 }
