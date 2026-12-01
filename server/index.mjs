@@ -193,7 +193,7 @@ if (process.argv.includes('--check')) {
     console.log('');
     console.log('  해결 방법 하나를 고르세요:');
     console.log('   1) 다른 포트로 실행:  set TEAMGEN_PORT=3950 && START.bat');
-    console.log('   2) config\settings.json 의 "port" 값을 바꾸기');
+    console.log('   2) config/settings.json 파일의 port 값을 바꾸기');
     console.log('   3) 그 프로그램을 종료하기');
     console.log('');
     console.log('  포트를 쓰는 프로그램 찾기 (관리자 명령창):');
