@@ -72,6 +72,33 @@ node eval/runner.mjs      :: 골든 셋 실행 + 표
 node server/index.mjs --check
 ```
 
+## 팀장이 메인 LLM
+
+기본 모드(`auto`)는 **팀장이 스스로 판단**합니다. 매 턴 JSON 하나만 냅니다.
+
+```json
+{"say":"사용자에게 보여줄 말","calls":[{"to":"researcher","task":"..."}],"final":false}
+```
+
+- `calls` 가 비어 있거나 `final=true` → 끝. 혼자 답할 수 있으면 아무도 부르지 않습니다.
+- 최대 3라운드 · 라운드당 3명 · 같은 라운드는 동시 실행.
+- 예산 70% 초과 시 "지금 마무리해라", 85% 초과 시 강제 종료.
+- 모델이 JSON 형식을 어기면 그 문장을 최종 답으로 인정합니다(실패 아님).
+
+## Claude 연결 확인
+
+웹 UI 왼쪽 위 `TEAMGEN` 옆 **stub / claude** 배지를 클릭하면 진단이 나옵니다.
+`/api/provider` 로도 확인할 수 있습니다.
+
+| 항목 | 의미 |
+|---|---|
+| SDK 설치 | `npm install` 여부 |
+| Claude Code CLI | `claude` 명령 존재 여부 |
+| 로그인 자격증명 | `~/.claude/.credentials.json` 등 |
+| ANTHROPIC_API_KEY | API 키 사용 여부 |
+
+SDK는 **Claude Code 바이너리를 실행**하므로, PC에 Claude Code가 설치·로그인돼 있으면 그 계정(Pro 포함)을 그대로 씁니다.
+
 ## 다음 단계 (아직 없음)
 
 - 계획 JSON 을 팀장이 실제로 작성하게 하기 (지금은 `plan.mjs` 의 기본 계획)

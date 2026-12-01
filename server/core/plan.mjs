@@ -1,5 +1,5 @@
 // 계획은 자연어가 아니라 데이터다. 스키마 검증 + 위상정렬을 통과해야 실행된다.
-export const KINDS = ['align', 'spec', 'canvas', 'advise', 'patch', 'finish', 'research', 'section', 'review', 'chat'];
+export const KINDS = ['leader', 'delegate', 'align', 'spec', 'canvas', 'advise', 'patch', 'finish', 'research', 'section', 'review', 'chat'];
 
 export function validatePlan(plan) {
   const errors = [];

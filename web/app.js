@@ -1,7 +1,7 @@
 const $ = (s) => document.querySelector(s);
 const api = async (path, opt) => (await fetch(path, opt)).json();
 let state = { rooms: [], members: [], provider: '' };
-let roomId = null, mode = 'design', openArt = null, runs = [], arts = [];
+let roomId = null, mode = 'auto', openArt = null, runs = [], arts = [], prov = null;
 
 function esc(s) {
   return String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -10,7 +10,11 @@ function esc(s) {
 async function boot() {
   state = await api('/api/state');
   roomId = state.rooms[0]?.id || null;
-  $('#prov').textContent = state.provider === 'stub' ? 'stub' : 'claude';
+  prov = await api('/api/provider');
+  const b = $('#prov');
+  b.textContent = prov.active === 'claude' ? 'claude' : 'stub';
+  b.style.color = prov.active === 'claude' ? 'var(--ok)' : 'var(--muted)';
+  b.title = prov.active === 'claude' ? 'Claude 계정으로 실행 중' : '가짜 응답 모드 — Claude 미연결';
   renderRooms(); renderMembers();
   await loadRoom();
   connect();
@@ -53,6 +57,20 @@ function addMessage(m, scroll = true) {
   if (scroll) scrollBottom();
 }
 const scrollBottom = () => { const t = $('#thread'); t.scrollTop = t.scrollHeight; };
+
+async function showProvider() {
+  const lines = [
+    prov.active === 'claude' ? '현재: Claude 계정으로 실행 중' : '현재: 가짜 응답(stub) 모드',
+    '',
+    `SDK 설치: ${prov.sdk ? '예' : '아니오'}${prov.sdkError ? ` (${prov.sdkError.slice(0, 60)})` : ''}`,
+    `Claude Code CLI: ${prov.cli ? '있음' : '없음'}`,
+    `로그인 자격증명: ${prov.loggedIn ? `있음 (${prov.credentials.length}개 파일)` : '없음'}`,
+    `ANTHROPIC_API_KEY: ${prov.envKey ? '설정됨' : '없음'}`,
+    '',
+    prov.active === 'claude' ? '실제 모델로 동작합니다.' : '2_install.bat 실행 → Claude 로그인 후 START.bat 재시작',
+  ];
+  $('#detail').innerHTML = `<h3>Claude 연결</h3><pre style="white-space:pre-wrap;font-family:var(--mono);font-size:11px;line-height:1.9;color:var(--ink2)">${esc(lines.join('\n'))}</pre>`;
+}
 
 async function loadRuns() {
   const data = await api(`/api/runs?room=${roomId}`);
@@ -115,6 +133,8 @@ function connect() {
     if (e.t === 'step' && (e.status === 'done' || e.status === 'reused')) { loadRuns(); }
   };
 }
+
+$('#prov').addEventListener('click', showProvider);
 
 $('#send').addEventListener('submit', async (ev) => {
   ev.preventDefault();

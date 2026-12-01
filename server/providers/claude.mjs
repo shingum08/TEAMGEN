@@ -9,6 +9,33 @@ export async function available() {
 }
 export const reason = () => sdkErr;
 
+/** Claude 연결 상태 진단 — UI 에 그대로 보여 준다. */
+export async function status() {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const home = os.homedir();
+  const credFiles = [
+    path.join(home, '.claude', '.credentials.json'),
+    path.join(home, '.claude.json'),
+    path.join(home, '.config', 'claude', '.credentials.json'),
+  ];
+  const found = credFiles.filter((f) => { try { return fs.existsSync(f); } catch { return false; } });
+  let cli = false;
+  try {
+    const { spawnSync } = await import('node:child_process');
+    cli = spawnSync(process.platform === 'win32' ? 'where' : 'which', ['claude'], { encoding: 'utf8' }).status === 0;
+  } catch {}
+  return {
+    sdk: await available(),
+    sdkError: sdkErr,
+    cli,
+    credentials: found,
+    envKey: Boolean(process.env.ANTHROPIC_API_KEY),
+    loggedIn: found.length > 0 || Boolean(process.env.ANTHROPIC_API_KEY),
+  };
+}
+
 export async function call({ system, prompt, model = 'sonnet', maxTurns = 4, effort, signal }) {
   if (!(await available())) throw new Error(`SDK 없음: ${sdkErr}`);
   const controller = new AbortController();

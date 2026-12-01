@@ -11,7 +11,7 @@
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><b>TEAM</b><i>GEN</i><span id="prov"></span></div>
+    <div class="brand"><b>TEAM</b><i>GEN</i><span id="prov" title="Claude 연결 상태"></span></div>
     <div class="side-h">방</div>
     <div id="rooms" class="rooms"></div>
     <button id="newRoom" class="ghost">+ 새 방</button>
@@ -27,7 +27,8 @@
     <header class="top">
       <div><span class="mono" id="roomName">전체 팀</span></div>
       <div class="modes">
-        <button data-mode="design" class="mode on">디자인</button>
+        <button data-mode="auto" class="mode on">팀장</button>
+        <button data-mode="design" class="mode">디자인</button>
         <button data-mode="report" class="mode">보고서</button>
         <button data-mode="chat" class="mode">대화</button>
       </div>

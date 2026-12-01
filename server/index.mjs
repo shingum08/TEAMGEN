@@ -8,10 +8,12 @@ import { getArtifact, listArtifacts, revsOf, readArtifact } from './core/artifac
 import { checksOf } from './core/checks/registry.mjs';
 import { addClient, broadcast } from './events.mjs';
 import { runChat } from './workflows/chat.mjs';
+import { runLeader } from './workflows/leader.mjs';
 import { runDesignRelay } from './workflows/designRelay.mjs';
 import { runReport } from './workflows/report.mjs';
 import { members } from './workflows/roster.mjs';
-import { getProvider } from './providers/index.mjs';
+import { getProvider, providerName } from './providers/index.mjs';
+import { status as claudeStatus } from './providers/claude.mjs';
 import { log } from './util/log.mjs';
 
 const cfg = settings();
@@ -47,9 +49,13 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (p === '/api/health') return send(res, 200, { ok: true, provider: (await getProvider()).name, members: members.length });
+    if (p === '/api/provider') {
+      const st = await claudeStatus();
+      return send(res, 200, { active: (await getProvider()).name, ...st });
+    }
     if (p === '/api/state') {
       const rooms = q('SELECT * FROM rooms ORDER BY created_at');
-      return send(res, 200, { rooms, members, provider: (await getProvider()).name });
+      return send(res, 200, { rooms, members, provider: (await getProvider()).name, modes: ['auto', 'design', 'report', 'chat'] });
     }
     if (p === '/api/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
@@ -74,19 +80,14 @@ const server = http.createServer(async (req, res) => {
       const b = await body(req);
       const text = String(b.text || '').trim();
       if (!text) return send(res, 400, { error: '내용 없음' });
-      let mode = b.mode;
-      if (!mode) {
-        if (/디자인|시안|랜딩|화면|UI/.test(text)) mode = 'design';
-        else if (/보고서|리서치|조사|분석/.test(text)) mode = 'report';
-        else mode = 'chat';
-      }
+      let mode = b.mode || 'auto';
       r('INSERT INTO messages(room_id,author_kind,author_id,text,meta,created_at) VALUES(?,?,?,?,?,?)',
         roomId, 'user', null, text, JSON.stringify({ mode }), nowISO());
       broadcast({ t: 'message', roomId, message: { id: Number(r.lastInsertRowid), roomId, kind: 'user', text, meta: { mode } } });
 
       const run = createRun({ roomId, goal: text, mode, budget: { briefTerms: [] } });
       send(res, 200, { run });
-      const wf = mode === 'design' ? runDesignRelay : mode === 'report' ? runReport : runChat;
+      const wf = mode === 'design' ? runDesignRelay : mode === 'report' ? runReport : runLeader;
       wf({ room, run, emit: (e) => broadcast({ ...e, roomId }) }).catch((e) => log(`wf 실패 ${mode}: ${e.stack}`));
       return;
     }

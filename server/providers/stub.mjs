@@ -92,6 +92,23 @@ export async function call({ prompt, meta = {}, model = 'stub' }) {
   const goal = meta.goal || String(prompt).slice(0, 80);
   const text = (() => {
     switch (kind) {
+      case 'leader': {
+        const second = prompt.includes('[지금까지 결과]') && !prompt.includes('[지금까지 결과] 없음');
+        if (!second) {
+          return JSON.stringify({
+            say: '먼저 필요한 자료를 확인하겠습니다.',
+            calls: [{ to: 'researcher', task: '이 주제의 핵심 수치와 경쟁 사례를 3개 이내로 정리해 주세요' }],
+            final: false,
+          });
+        }
+        return JSON.stringify({
+          say: '조사 결과를 반영해 정리했습니다. 핵심은 세 가지이고, 세부 수치는 원자료로 다시 확인해야 합니다.',
+          calls: [],
+          final: true,
+        });
+      }
+      case 'delegate':
+        return '- 핵심 수치 1: 1조 2,000억 원 (2025, https://example.com/a)\n- 사례 2: 구독형 모델이 전체의 38%\n- 확인 필요: 국내 세부 수치';
       case 'align':
         return '1. 양보 못 하는 것: 첫 화면에서 서비스가 무엇인지 즉시 보여야 한다.\n2. 버릴 수 있는 것: 긴 회사 소개.\n3. 첫 화면 3초 정보: 무엇을 만들어 주는가.';
       case 'spec':

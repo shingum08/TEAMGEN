@@ -80,5 +80,16 @@ await runReport({ room: g('SELECT * FROM rooms WHERE id = ?', roomId), run: run2
 ok('보고서 완료', getRun(run2.id).status === 'done');
 ok('보고서 산출물', listArtifacts(roomId).some((a) => a.name === '보고서'));
 
+console.log('\n[6] 팀장 주도 오케스트레이션');
+const { runLeader } = await import('../server/workflows/leader.mjs');
+const run3 = createRun({ roomId, goal: '구독형 독서 서비스 진입 전략을 정리해 주세요', mode: 'auto' });
+const res3 = await runLeader({ room: g('SELECT * FROM rooms WHERE id = ?', roomId), run: run3, emit: () => {} });
+const steps3 = stepsOf(run3.id);
+ok('팀장 실행 완료', getRun(run3.id).status === 'done', getRun(run3.id).error || '');
+ok('팀장 step 존재', steps3.filter((x) => x.kind === 'leader').length >= 1);
+ok('팀원 호출 step 존재', steps3.filter((x) => x.kind === 'delegate').length >= 1, `${steps3.filter((x) => x.kind === 'delegate').length}건`);
+ok('최종 답 반환', typeof res3.final === 'string' && res3.final.length > 0);
+ok('라운드 1회 이상', res3.rounds >= 1);
+
 console.log(`\n결과: ${pass} 통과 · ${fail} 실패\n`);
 process.exit(fail ? 1 : 0);
