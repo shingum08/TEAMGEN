@@ -1,11 +1,16 @@
 @echo off
 chcp 65001 >nul
-title TEAMGEN - 업데이트
+title TEAMGEN - update
 cd /d "%~dp0"
 echo.
 git pull
-if errorlevel 1 (echo   [X] 업데이트 실패. Git 설치와 네트워크를 확인하세요. & pause & exit /b 1)
+if errorlevel 1 goto FAIL
 call npm install --no-audit --no-fund
 echo.
-echo   업데이트 완료.
+echo   Update complete.
 pause
+exit /b 0
+:FAIL
+echo   [X] Update failed. Check Git and network.
+pause
+exit /b 1

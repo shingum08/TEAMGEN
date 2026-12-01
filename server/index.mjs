@@ -143,12 +143,12 @@ const server = http.createServer(async (req, res) => {
 if (process.argv.includes('--check')) {
   (async () => {
     const pv = await getProvider();
-    console.log(`프로바이더: ${pv.name}`);
-    console.log(`팀원: ${members.length}명`);
-    console.log(`DB: ${PATHS.db}`);
+    console.log(`provider : ${pv.name}`);
+    console.log(`members  : ${members.length}`);
+    console.log(`database : ${PATHS.db}`);
     const t = db.prepare('SELECT count(*) AS c FROM rooms').get();
-    console.log(`방: ${t.c}개`);
-    console.log('연결 테스트 통과');
+    console.log(`rooms    : ${t.c}`);
+    console.log('check OK');
     process.exit(0);
   })();
 } else {
@@ -158,9 +158,13 @@ if (process.argv.includes('--check')) {
   ensureDefaultRoom();
   server.listen(PORT, '0.0.0.0', async () => {
     const pv = await getProvider();
-    console.log(`\n  TEAMGEN  http://localhost:${PORT}`);
-    console.log(`  프로바이더: ${pv.name}${pv.name === 'stub' ? '  (가짜 응답 — 자격증명 없이 동작)' : ''}`);
-    console.log(`  DB: ${PATHS.db}\n`);
+    console.log('');
+    console.log(`  TEAMGEN  http://localhost:${PORT}`);
+    console.log(`  provider : ${pv.name}${pv.name === 'stub' ? '  (stub mode - no credentials needed)' : ''}`);
+    console.log(`  database : ${PATHS.db}`);
+    console.log('');
+    console.log('  Open the URL above in your browser. Ctrl+C to stop.');
+    console.log('');
     log(`서버 시작 :${PORT} provider=${pv.name}`);
     if (cfg.openBrowserOnStart !== false && !process.env.TEAMGEN_NO_OPEN) {
       const url = `http://localhost:${PORT}`;
