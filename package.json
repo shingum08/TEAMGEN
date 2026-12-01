@@ -1,0 +1,16 @@
+{
+  "name": "teamgen",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI 팀 메신저 — 실행 기록(Run/Step)과 산출물(Artifact)이 원본",
+  "engines": { "node": ">=22.5" },
+  "scripts": {
+    "start": "node --no-warnings server/index.mjs",
+    "test": "node --no-warnings tests/smoke.mjs",
+    "eval": "node --no-warnings eval/runner.mjs"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.0"
+  }
+}

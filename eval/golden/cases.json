@@ -1,0 +1,7 @@
+{
+  "cases": [
+    { "id": "design-reading", "mode": "design", "goal": "구독형 독서 서비스 랜딩 첫 화면 시안" },
+    { "id": "design-fitness", "mode": "design", "goal": "동네 헬스장 3개월 등록 랜딩 첫 화면 시안" },
+    { "id": "report-market", "mode": "report", "goal": "국내 반려동물 사료 시장 조사 보고서" }
+  ]
+}

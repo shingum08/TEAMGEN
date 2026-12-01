@@ -1,0 +1,11 @@
+{
+  "port": 3940,
+  "openBrowserOnStart": true,
+  "provider": "auto",
+  "budget": {
+    "tokensPerRun": 180000,
+    "fiveHourFloor": 84,
+    "degradeOrder": ["effort", "model", "skipOptional"]
+  },
+  "defaults": { "leader": "opus", "member": "sonnet", "light": "haiku" }
+}

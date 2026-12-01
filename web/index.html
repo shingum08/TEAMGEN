@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEAMGEN</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>TEAM</b><i>GEN</i><span id="prov"></span></div>
+    <div class="side-h">방</div>
+    <div id="rooms" class="rooms"></div>
+    <button id="newRoom" class="ghost">+ 새 방</button>
+    <div class="side-h">팀</div>
+    <div id="members" class="members"></div>
+    <div class="side-f">
+      <a href="/api/state" target="_blank">상태</a>
+      <span id="conn">연결 중…</span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div><span class="mono" id="roomName">전체 팀</span></div>
+      <div class="modes">
+        <button data-mode="design" class="mode on">디자인</button>
+        <button data-mode="report" class="mode">보고서</button>
+        <button data-mode="chat" class="mode">대화</button>
+      </div>
+    </header>
+    <div id="thread" class="thread"></div>
+    <form id="send" class="composer">
+      <textarea id="input" rows="1" placeholder="요청을 적으세요. 예) 신규 구독 서비스 랜딩 첫 화면 시안"></textarea>
+      <button type="submit" id="go">보내기</button>
+    </form>
+  </main>
+
+  <aside class="rail">
+    <div class="rail-h">실행 <span id="runCount" class="mono"></span></div>
+    <div id="runs" class="runs"></div>
+    <div class="rail-h">산출물</div>
+    <div id="arts" class="arts"></div>
+    <div id="detail" class="detail"></div>
+  </aside>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>
