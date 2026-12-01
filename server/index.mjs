@@ -19,6 +19,16 @@ import { log } from './util/log.mjs';
 const cfg = settings();
 const PORT = Number(process.env.TEAMGEN_PORT || cfg.port || 3940);
 
+function openBrowser(port, conf) {
+  if (conf.openBrowserOnStart === false || process.env.TEAMGEN_NO_OPEN) return;
+  const url = `http://localhost:${port}`;
+  const cmd = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
+    : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
+  import('node:child_process').then(({ spawn }) => {
+    try { spawn(cmd[0], cmd[1], { stdio: 'ignore', detached: true }).unref(); } catch {}
+  });
+}
+
 function send(res, code, obj, type = 'application/json; charset=utf-8') {
   const body = type.startsWith('application/json') ? JSON.stringify(obj) : obj;
   res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' });
@@ -157,6 +167,42 @@ if (process.argv.includes('--check')) {
   const orphan = sweepOrphans();
   if (orphan) log(`중단된 step ${orphan}건을 orphaned 로 정리`);
   ensureDefaultRoom();
+  server.on('error', async (e) => {
+    if (e.code !== 'EADDRINUSE') {
+      console.error('');
+      console.error(`  [X] 서버 시작 실패: ${e.message}`);
+      process.exit(1);
+    }
+    // 이미 TEAMGEN 이 떠 있는지 확인한다. 맞으면 새로 띄우지 않고 브라우저만 연다.
+    let mine = false;
+    try {
+      const r = await fetch(`http://127.0.0.1:${PORT}/api/health`, { signal: AbortSignal.timeout(1500) });
+      const j = await r.json();
+      mine = j && j.ok === true && typeof j.members === 'number';
+    } catch {}
+    console.log('');
+    if (mine) {
+      console.log(`  TEAMGEN 은 이미 실행 중입니다.  http://localhost:${PORT}`);
+      console.log('  브라우저만 새로 열었습니다. (기존 창은 그대로 두세요)');
+      openBrowser(PORT, cfg);
+      console.log('');
+      setTimeout(() => process.exit(0), 800);
+      return;
+    }
+    console.log(`  [X] 포트 ${PORT} 를 다른 프로그램이 쓰고 있습니다.`);
+    console.log('');
+    console.log('  해결 방법 하나를 고르세요:');
+    console.log('   1) 다른 포트로 실행:  set TEAMGEN_PORT=3950 && START.bat');
+    console.log('   2) config\settings.json 의 "port" 값을 바꾸기');
+    console.log('   3) 그 프로그램을 종료하기');
+    console.log('');
+    console.log('  포트를 쓰는 프로그램 찾기 (관리자 명령창):');
+    console.log(`   netstat -ano ^| findstr :${PORT}`);
+    console.log('   taskkill /PID <위에서 나온 PID> /F');
+    console.log('');
+    process.exit(1);
+  });
+
   server.listen(PORT, '0.0.0.0', async () => {
     const pv = await getProvider();
     console.log('');
@@ -167,13 +213,6 @@ if (process.argv.includes('--check')) {
     console.log('  Open the URL above in your browser. Ctrl+C to stop.');
     console.log('');
     log(`서버 시작 :${PORT} provider=${pv.name}`);
-    if (cfg.openBrowserOnStart !== false && !process.env.TEAMGEN_NO_OPEN) {
-      const url = `http://localhost:${PORT}`;
-      const cmd = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]]
-        : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
-      import('node:child_process').then(({ spawn }) => {
-        try { spawn(cmd[0], cmd[1], { stdio: 'ignore', detached: true }).unref(); } catch {}
-      });
-    }
+    openBrowser(PORT, cfg);
   });
 }
